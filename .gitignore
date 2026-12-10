@@ -1,0 +1,27 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Runtime data & SQLite databases
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Logs & compiled MT5 binaries
+logs/
+*.log
+*.ex5
+
+# Dependencies & Python caches
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZeroCost Quant — Crypto Trading Bot Suite</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>ZeroCost Exness Scalper</h1>
+        <span class="subtitle">100% Exness MT5 Multi-Asset Auto-Scalper • Gold, Forex, Crypto, Indices &amp; Oil</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="exnessBadge" class="badge badge-muted">Exness MT5: Waiting</span>
+      <span id="modeBadge" class="badge badge-paper">PAPER MODE</span>
+      <span id="streamBadge" class="badge badge-muted">Connecting...</span>
+      <button id="killSwitchBtn" class="btn btn-danger">🛑 Kill Switch</button>
+    </div>
+  </header>
+
+  <section id="tickerStrip" class="ticker-strip"></section>
+
+  <main class="container">
+    <!-- KPI Row -->
+    <section class="kpi-grid">
+      <div class="card kpi">
+        <span class="kpi-label">Total Equity</span>
+        <strong id="kpiEquity" class="kpi-val">$0.00</strong>
+        <span id="kpiCash" class="kpi-sub">Cash: $0.00</span>
+      </div>
+      <div class="card kpi">
+        <span class="kpi-label">Unrealized PnL</span>
+        <strong id="kpiUnrealized" class="kpi-val">$0.00</strong>
+        <span id="kpiPositionsVal" class="kpi-sub">Positions: $0.00</span>
+      </div>
+      <div class="card kpi">
+        <span class="kpi-label">Realized PnL</span>
+        <strong id="kpiRealized" class="kpi-val">$0.00</strong>
+        <span id="kpiTrades" class="kpi-sub">0 trades</span>
+      </div>
+      <div class="card kpi">
+        <span class="kpi-label">Active Bots / Win Rate</span>
+        <strong id="kpiBots" class="kpi-val">0 / 0</strong>
+        <span id="kpiWinRate" class="kpi-sub">Win rate: 0.0%</span>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs">
+      <button class="tab active" data-tab="bots">Bots &amp; Positions</button>
+      <button class="tab" data-tab="intel">Market Intel &amp; Web News</button>
+      <button class="tab" data-tab="backtest">Backtester</button>
+      <button class="tab" data-tab="history">Trades &amp; Logs</button>
+      <button class="tab" data-tab="settings">Risk &amp; API Settings</button>
+    </nav>
+
+    <!-- TAB 1: BOTS & POSITIONS -->
+    <section id="tab-bots" class="tab-panel active">
+      <div class="two-col">
+        <!-- Create Bot Form -->
+        <div class="card">
+          <h2>Deploy New Bot</h2>
+          <form id="createBotForm" class="form-grid">
+            <label>
+              Bot Name
+              <input type="text" id="botName" placeholder="e.g. Gold XAUUSD Auto-Scalper" />
+            </label>
+            <label>
+              Strategy Type
+              <select id="botType">
+                <option value="mean_rev_1m" selected>1m Bidirectional Mean-Reversion (BB + RSI Proven #1)</option>
+                <option value="exness_pro">Exness Pro Bidirectional (LONG + SHORT Compounding)</option>
+                <option value="gold_scalper">Auto-Scalper (Opens &amp; Closes in Seconds)</option>
+                <option value="momentum">Momentum Breakout (Compounding)</option>
+                <option value="trend">Trend-Following (EMA + MACD + ATR)</option>
+                <option value="mean_reversion">Mean Reversion (BB + RSI)</option>
+                <option value="grid">Grid Bot (Sideways Ladder)</option>
+                <option value="dca">DCA Bot (Safety Orders)</option>
+              </select>
+            </label>
+            <label>
+              Trading Pair
+              <select id="botSymbol"></select>
+            </label>
+            <label>
+              Timeframe
+              <select id="botTimeframe">
+                <option value="1m" selected>1m</option>
+                <option value="5m">5m</option>
+                <option value="15m">15m</option>
+                <option value="1h">1h</option>
+                <option value="4h">4h</option>
+              </select>
+            </label>
+            <label>
+              Allocated Capital (USDT)
+              <input type="number" id="botCapital" value="10" min="5" step="1" />
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="botAutoStart" checked />
+              <span>Start immediately after creation</span>
+            </label>
+
+            <div id="botStrategyParams" class="sub-grid full-width"></div>
+
+            <div class="full-width">
+              <button type="submit" class="btn btn-primary full-width">+ Create &amp; Launch Bot</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Live Chart -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Live Market Chart</h2>
+            <div class="inline-controls">
+              <select id="chartSymbol"></select>
+              <select id="chartTimeframe">
+                <option value="1m" selected>1m</option>
+                <option value="5m">5m</option>
+                <option value="15m">15m</option>
+                <option value="1h">1h</option>
+                <option value="4h">4h</option>
+              </select>
+            </div>
+          </div>
+          <canvas id="priceCanvas" width="700" height="290"></canvas>
+          <div id="chartMeta" class="chart-meta"></div>
+        </div>
+      </div>
+
+      <!-- Active Bots Table -->
+      <div class="card mt">
+        <div class="card-header">
+          <h2>Configured Bots</h2>
+          <button id="refreshBtn" class="btn btn-ghost">↻ Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Strategy</th>
+                <th>Pair</th>
+                <th>Status</th>
+                <th>Allocated</th>
+                <th>Position</th>
+                <th>Realized PnL</th>
+                <th>Trades</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="botsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Open Positions -->
+      <div class="card mt">
+        <h2>Open Positions</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Bot</th>
+                <th>Pair</th>
+                <th>Quantity</th>
+                <th>Avg Entry</th>
+                <th>Current Price</th>
+                <th>Market Value</th>
+                <th>Unrealized PnL</th>
+              </tr>
+            </thead>
+            <tbody id="positionsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1B: MARKET INTEL & WEB NEWS -->
+    <section id="tab-intel" class="tab-panel">
+      <div class="kpi-grid" id="intelKpis">
+        <div class="card kpi">
+          <span class="kpi-label">Fear &amp; Greed Index</span>
+          <strong id="intelFng" class="kpi-val">—</strong>
+          <span id="intelFngClass" class="kpi-sub">Loading...</span>
+        </div>
+        <div class="card kpi">
+          <span class="kpi-label">Global Market Cap</span>
+          <strong id="intelMcap" class="kpi-val">—</strong>
+          <span id="intelMcapChg" class="kpi-sub">24h change</span>
+        </div>
+        <div class="card kpi">
+          <span class="kpi-label">BTC / ETH Dominance</span>
+          <strong id="intelDom" class="kpi-val">—</strong>
+          <span id="intelVol" class="kpi-sub">24h Volume</span>
+        </div>
+        <div class="card kpi">
+          <span class="kpi-label">News Sentiment</span>
+          <strong id="intelSent" class="kpi-val">—</strong>
+          <span id="intelSentSub" class="kpi-sub">Scraped headlines</span>
+        </div>
+      </div>
+
+      <div class="card mt">
+        <div class="card-header">
+          <h2>Live Crypto Web Search (Python Scraper)</h2>
+          <button id="scrapeNowBtn" class="btn btn-primary btn-sm">↻ Refresh Scraped Data</button>
+        </div>
+        <form id="webSearchForm" class="inline-form mt">
+          <label>
+            Search Gold News / Topic
+            <input type="text" id="webSearchQuery" value="XAUUSD Gold" placeholder="e.g. XAUUSD, Gold price, Fed rates" />
+          </label>
+          <button type="submit" id="webSearchBtn" class="btn btn-primary">Search Live Web</button>
+        </form>
+        <div id="webSearchResults" class="logs-box mt"></div>
+      </div>
+
+      <div class="card mt">
+        <h2>Latest Scraped Crypto News (CoinTelegraph • CoinDesk • Decrypt)</h2>
+        <div id="intelNewsList" class="logs-box mt"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BACKTESTER -->
+    <section id="tab-backtest" class="tab-panel">
+      <div class="card">
+        <h2>Strategy Backtester (Real Historical Candles)</h2>
+        <form id="backtestForm" class="inline-form">
+          <label>
+            Strategy
+            <select id="btType">
+              <option value="gold_scalper" selected>Gold Auto-Scalper (Seconds)</option>
+              <option value="momentum">Momentum Breakout (Compounding)</option>
+              <option value="grid">Grid Bot</option>
+              <option value="dca">DCA Bot</option>
+              <option value="trend">Trend-Following</option>
+              <option value="mean_reversion">Mean Reversion</option>
+            </select>
+          </label>
+          <label>
+            Pair
+            <select id="btSymbol"></select>
+          </label>
+          <label>
+            Timeframe
+            <select id="btTimeframe">
+              <option value="5m">5m</option>
+              <option value="15m" selected>15m</option>
+              <option value="1h">1h</option>
+              <option value="4h">4h</option>
+              <option value="1d">1d</option>
+            </select>
+          </label>
+          <label>
+            Candles
+            <input type="number" id="btLimit" value="300" min="60" max="1000" step="50" />
+          </label>
+          <label>
+            Capital (USDT)
+            <input type="number" id="btCapital" value="10" min="5" step="5" />
+          </label>
+          <button type="submit" id="btRunBtn" class="btn btn-primary">▶ Run Backtest</button>
+        </form>
+      </div>
+
+      <div id="btResults" class="hidden mt">
+        <div class="kpi-grid" id="btKpis"></div>
+        <div class="card mt">
+          <h2>Backtest Equity Curve</h2>
+          <canvas id="equityCanvas" width="1100" height="260"></canvas>
+        </div>
+        <div class="card mt">
+          <h2>Simulated Trades</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Side</th>
+                  <th>Price</th>
+                  <th>Quantity</th>
+                  <th>Quote (USDT)</th>
+                  <th>Fee</th>
+                  <th>Realized PnL</th>
+                  <th>Reason</th>
+                </tr>
+              </thead>
+              <tbody id="btTradesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TRADES & LOGS -->
+    <section id="tab-history" class="tab-panel">
+      <div class="card">
+        <h2>Executed Trades</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Pair</th>
+                <th>Side</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Quote</th>
+                <th>Fee</th>
+                <th>Realized PnL</th>
+                <th>Reason</th>
+              </tr>
+            </thead>
+            <tbody id="tradesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card mt">
+        <h2>Engine Activity Log</h2>
+        <div id="logsContainer" class="logs-box"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SETTINGS -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="two-col">
+        <div class="card">
+          <h2>Risk Management &amp; Execution Mode</h2>
+          <form id="settingsForm" class="form-grid">
+            <label>
+              Trading Mode
+              <select id="setMode">
+                <option value="exness_demo">Exness MT5 Demo (Live Terminal Bridge)</option>
+                <option value="exness_live">Exness MT5 Live (Real Money)</option>
+                <option value="paper">Paper Trading ($0 Cost Simulated)</option>
+                <option value="testnet">Binance Spot Testnet (Free Keys)</option>
+                <option value="live">Binance Live Spot (Real Money)</option>
+              </select>
+            </label>
+            <label>
+              Max Daily Drawdown (%)
+              <input type="number" id="setDrawdown" step="0.5" min="0" max="100" />
+            </label>
+            <label>
+              Max Total Exposure (%)
+              <input type="number" id="setExposure" step="1" min="10" max="100" />
+            </label>
+            <label>
+              Simulated Fee Rate (e.g. 0.001 = 0.1%)
+              <input type="number" id="setFee" step="0.0001" min="0" max="0.05" />
+            </label>
+            <label>
+              Simulated Slippage (e.g. 0.0005 = 0.05%)
+              <input type="number" id="setSlippage" step="0.0001" min="0" max="0.05" />
+            </label>
+
+            <h3 class="full-width">Optional Exchange API Keys (Testnet / Live Only)</h3>
+            <label>
+              API Key <span id="apiKeyStatus" class="muted"></span>
+              <input type="password" id="setApiKey" placeholder="Leave blank to keep existing" />
+            </label>
+            <label>
+              API Secret
+              <input type="password" id="setApiSecret" placeholder="Leave blank to keep existing" />
+            </label>
+
+            <h3 class="full-width">Optional Free Alerts (Telegram / Discord)</h3>
+            <label>
+              Telegram Bot Token
+              <input type="password" id="setTgToken" placeholder="Optional" />
+            </label>
+            <label>
+              Telegram Chat ID
+              <input type="text" id="setTgChat" placeholder="Optional" />
+            </label>
+            <label class="full-width">
+              Discord Webhook URL
+              <input type="text" id="setDiscord" placeholder="Optional https://discord.com/api/webhooks/..." />
+            </label>
+
+            <div class="full-width">
+              <button type="submit" class="btn btn-primary">Save Settings</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Paper Account Controls</h2>
+          <p class="muted">Reset your simulated paper balance, clear positions/trades, and start fresh at $0 cost.</p>
+          <div class="inline-form mt">
+            <label>
+              Starting Paper USDT
+              <input type="number" id="resetCapital" value="10" min="5" step="5" />
+            </label>
+            <button id="resetPaperBtn" class="btn btn-danger">Reset Paper Account</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

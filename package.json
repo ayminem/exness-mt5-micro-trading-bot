@@ -1,0 +1,34 @@
+{
+  "name": "exness-mt5-micro-trading-bot",
+  "version": "1.0.0",
+  "description": "Zero-dependency Exness MetaTrader 5 (MQL5) micro-trading suite, Node.js FILE_COMMON bridge & dashboard, and Python live tick telemetry analyzer.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "metatrader5",
+    "mql5",
+    "exness",
+    "trading-bot",
+    "algorithmic-trading",
+    "gold",
+    "xauusd",
+    "micro-trading",
+    "scalping",
+    "nodejs",
+    "python"
+  ],
+  "scripts": {
+    "start": "node --no-warnings src/index.js",
+    "cli": "node --no-warnings src/cli.js",
+    "test": "node --no-warnings --test",
+    "exness:install": "python scripts/exness_mt5_bridge.py --install-ea",
+    "analyze:micro": "python scripts/analyze_micro_trades.py",
+    "parse:report": "python scripts/parse_mt5_report.py",
+    "scrape": "python scripts/scrape_market_data.py",
+    "search:web": "python scripts/web_search_crypto.py",
+    "optimize:micro": "node --no-warnings scripts/optimize_micro.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

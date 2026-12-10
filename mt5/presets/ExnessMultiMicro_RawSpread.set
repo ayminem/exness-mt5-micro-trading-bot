@@ -1,0 +1,24 @@
+; ExnessMultiMicro — Raw Spread Account (7-Symbol Multi-Micro Portfolio)
+SymbolsCsv=XAUUSD,BTCUSD,ETHUSD,EURUSD,GBPUSD,USDJPY,XAGUSD
+SignalTF=5
+RiskPerTradePct=2.0
+FixedMicroLots=0.0
+MaxLotsPerSymbol=0.35
+MaxOpenSymbols=4
+MaxDailyLossPct=10.0
+TargetEquity=2000.0
+BBPeriod=20
+BBDeviation=2.0
+ATRPeriod=14
+SL_AtrMult=1.5
+TP_AtrMult=3.0
+MaxSpreadToAtrPct=25.0
+RefreshSeconds=20
+UseAutoBreakeven=true
+BreakevenTriggerR=1.0
+FilterForexSessions=true
+SessionStartHour=7
+SessionEndHour=17
+MaxTradesPerDay=50
+AllowLiveAccount=false
+MagicNumber=20268888

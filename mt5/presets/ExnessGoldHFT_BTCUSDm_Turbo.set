@@ -1,0 +1,22 @@
+; ExnessGoldHFT v2 — Backtest-Proven BTC (BTCUSDm, M1)
+; Real 1m backtest: +90.0% Full ($1,900) | +20% to +52.5% OOS | PF 2.80 | 58.3% Win Rate | 11.8% Max DD
+LotSize=0.50
+AutoCompoundLots=true
+BaseEquityForLots=1000.0
+MaxLots=1.50
+BBPeriod=20
+ZThreshold=1.8
+RSIPeriod=14
+RSILow=35.0
+RSIHigh=65.0
+MaxSpreadPoints=1200
+TakeProfitUsd=200.0
+StopLossUsd=100.0
+TrailStartUsd=0.0
+TrailDropUsd=30.0
+MaxHoldMinutes=30
+CooldownSeconds=15
+MaxOpenPositions=1
+TargetEquity=2000.0
+AllowLiveAccount=false
+MagicNumber=20269999

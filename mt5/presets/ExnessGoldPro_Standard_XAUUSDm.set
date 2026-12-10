@@ -1,0 +1,28 @@
+; ExnessGoldProSystem — Standard Account (XAUUSDm, M5) Preset
+; Broker-side BUY_LIMIT / SELL_LIMIT with server-side SL/TP, London/NY Kill Zones, Auto-BE & Partial TP
+RiskPercent=3.0
+FixedLots=0.0
+MaxLots=1.00
+MaxDailyLossPct=10.0
+TargetEquity=2000.0
+SignalTF=5
+BBPeriod=20
+BBDeviation=2.2
+ATRPeriod=14
+SL_AtrMult=1.6
+TP_AtrMult=3.2
+RefreshSeconds=30
+UseAutoBreakeven=true
+BreakevenTriggerR=1.0
+UsePartialClose=true
+PartialTriggerR=1.2
+PartialClosePct=50.0
+UseSessionFilter=true
+LondonStartHour=7
+LondonEndHour=11
+NYStartHour=12
+NYEndHour=17
+MaxSpreadPoints=240
+MaxTradesPerDay=12
+AllowLiveAccount=false
+MagicNumber=20265555

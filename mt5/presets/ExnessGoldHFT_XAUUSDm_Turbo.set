@@ -1,0 +1,22 @@
+; ExnessGoldHFT v2 — Backtest-Proven Gold (XAUUSDm, M1)
+; Real 5-day 1m backtest: +156.0% Full ($2,560) | +96.0% OOS | PF 1.36 | 180 trades
+LotSize=0.10
+AutoCompoundLots=true
+BaseEquityForLots=1000.0
+MaxLots=0.50
+BBPeriod=20
+ZThreshold=2.2
+RSIPeriod=14
+RSILow=35.0
+RSIHigh=65.0
+MaxSpreadPoints=260
+TakeProfitUsd=80.0
+StopLossUsd=40.0
+TrailStartUsd=0.0
+TrailDropUsd=15.0
+MaxHoldMinutes=30
+CooldownSeconds=15
+MaxOpenPositions=1
+TargetEquity=2000.0
+AllowLiveAccount=false
+MagicNumber=20269999

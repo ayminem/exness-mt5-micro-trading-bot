@@ -1,0 +1,28 @@
+; ExnessGoldProSystem — Raw Spread Account (XAUUSD, M5) Preset
+; Tightest spread gate (70 pts) + 4% risk compounding for Exness Raw Spread Demo/Live
+RiskPercent=4.0
+FixedLots=0.0
+MaxLots=1.50
+MaxDailyLossPct=12.0
+TargetEquity=2000.0
+SignalTF=5
+BBPeriod=20
+BBDeviation=2.0
+ATRPeriod=14
+SL_AtrMult=1.5
+TP_AtrMult=3.0
+RefreshSeconds=20
+UseAutoBreakeven=true
+BreakevenTriggerR=1.0
+UsePartialClose=true
+PartialTriggerR=1.2
+PartialClosePct=50.0
+UseSessionFilter=true
+LondonStartHour=7
+LondonEndHour=11
+NYStartHour=12
+NYEndHour=17
+MaxSpreadPoints=70
+MaxTradesPerDay=15
+AllowLiveAccount=false
+MagicNumber=20265555
